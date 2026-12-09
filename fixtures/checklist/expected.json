@@ -1,0 +1,15 @@
+{
+  "caseCount": 5,
+  "fixedTemplate": {
+    "missingRequirements": 5,
+    "omittedAvailableEvidence": 3,
+    "unsupportedClaims": 1,
+    "extraRequirements": 7
+  },
+  "capturedCandidate": {
+    "missingRequirements": 0,
+    "omittedAvailableEvidence": 0,
+    "unsupportedClaims": 0,
+    "extraRequirements": 0
+  }
+}

@@ -67,6 +67,8 @@ public static class LabJson
     {
         public override DateTimeOffset Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
         {
+            if (reader.TokenType != JsonTokenType.String)
+                throw new JsonException("Expected a UTC timestamp string.");
             var value = reader.GetString();
             if (value is null ||
                 !(value.EndsWith('Z') || value.EndsWith("+00:00", StringComparison.Ordinal)) ||

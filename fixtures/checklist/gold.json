@@ -1,0 +1,83 @@
+{
+  "cases": [
+    {
+      "caseId": "goods",
+      "required": [
+        "order_record",
+        "delivery_confirmation",
+        "customer_communication"
+      ],
+      "supported": [
+        {
+          "requirementId": "order_record",
+          "docId": "goods-order"
+        },
+        {
+          "requirementId": "customer_communication",
+          "docId": "goods-email"
+        }
+      ]
+    },
+    {
+      "caseId": "duplicate",
+      "required": [
+        "order_record",
+        "transaction_comparison"
+      ],
+      "supported": [
+        {
+          "requirementId": "order_record",
+          "docId": "duplicate-order"
+        },
+        {
+          "requirementId": "transaction_comparison",
+          "docId": "duplicate-diff"
+        }
+      ]
+    },
+    {
+      "caseId": "cancelled",
+      "required": [
+        "cancellation_record",
+        "recurring_authorization",
+        "customer_communication"
+      ],
+      "supported": [
+        {
+          "requirementId": "cancellation_record",
+          "docId": "cancelled-date"
+        },
+        {
+          "requirementId": "customer_communication",
+          "docId": "cancelled-email"
+        }
+      ]
+    },
+    {
+      "caseId": "service",
+      "required": [
+        "order_record",
+        "service_completion",
+        "customer_communication"
+      ],
+      "supported": [
+        {
+          "requirementId": "order_record",
+          "docId": "service-order"
+        },
+        {
+          "requirementId": "service_completion",
+          "docId": "service-signoff"
+        }
+      ]
+    },
+    {
+      "caseId": "empty",
+      "required": [
+        "order_record",
+        "transaction_comparison"
+      ],
+      "supported": []
+    }
+  ]
+}

@@ -95,4 +95,35 @@ Equal("financial action does not hide unresolved evidence", OperationsAction.Rev
     unresolved.Queue[1].Action);
 Equal("missing receipt queue references contract", true,
     unresolved.Queue[1].EvidenceRefs.Contains(input.Contract.DeadlineSource));
+T ReadChecklist<T>(string filename) =>
+    JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(folder, "checklist", filename)), LabJson.Options)!;
+var checklistInput = ReadChecklist<ChecklistInput>("input.json");
+var gold = ReadChecklist<ChecklistGold>("gold.json");
+var candidate = ReadChecklist<ChecklistCandidate>("candidate.json");
+var report = Checklist.Compare(checklistInput, gold, candidate);
+using var checklistExpected = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "checklist", "expected.json")));
+var reportResult = JsonSerializer.SerializeToElement(report, LabJson.Options);
+foreach (var field in checklistExpected.RootElement.EnumerateObject())
+{
+    var actual = reportResult.GetProperty(field.Name);
+    if (!JsonElement.DeepEquals(field.Value, actual))
+        throw new Exception($"Checklist {field.Name}: expected {field.Value}, got {actual}");
+    Console.WriteLine($"PASS checklist {field.Name}: expected={field.Value}, actual={actual}");
+    checks++;
+}
+var badCandidate = candidate.Cases[0] with
+{
+    Requested = ["delivery_confirmation", "customer_communication"],
+    Claims = [new EvidenceClaim("delivery_confirmation", "goods-label"), new EvidenceClaim("delivery_confirmation", "goods-label"),
+        new EvidenceClaim("customer_communication", "goods-email"), new EvidenceClaim("order_record", "missing-doc")]
+};
+var badScore = Checklist.Compare(checklistInput, gold, candidate with { Cases = [badCandidate, .. candidate.Cases.Skip(1)] })
+    .CapturedCandidate;
+Equal("checklist missing requirement scored separately", 1, badScore.MissingRequirements);
+Equal("checklist omitted witness scored separately", 1, badScore.OmittedAvailableEvidence);
+Equal("bad and unknown witnesses counted once", 2, badScore.UnsupportedClaims);
+Reject<InvalidDataException>("missing candidate case", () =>
+    Checklist.Compare(checklistInput, gold, candidate with { Cases = candidate.Cases.Skip(1).ToArray() }));
+Reject<InvalidDataException>("duplicate candidate case", () =>
+    Checklist.Compare(checklistInput, gold, candidate with { Cases = [.. candidate.Cases, candidate.Cases[0]] }));
 Console.WriteLine($"{checks} checks passed.");

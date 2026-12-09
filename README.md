@@ -21,6 +21,10 @@ Open `dispute-demo.html` in a browser and select an event to inspect its record.
 
 [Snapshot expectations](fixtures/replay.expected.json) · [Historical replay and queue ADR](docs/0002-as-of-queue.md)
 
+## Evidence checklist comparison
+
+The offline evaluator compares a fixed template and a captured AI response on five synthetic cases. It reports missing requirements, omitted available evidence, and claims without witnesses separately. [Reproduce the comparison and inspect the captured response](docs/checklist-evaluation.md).
+
 ## Scope
 
 The lab uses normalized synthetic events, a trusted case contract, a receipt reference supplied by that contract, UTC timestamps, and signed net movement in one currency. The event labels are grounded in the [Adyen dispute webhook documentation](https://docs.adyen.com/risk-management/disputes-api/dispute-notifications/). The local ID, receipt record, event times and case cutoff are synthetic. The sample runs offline with no NuGet feeds. It models the reference path and exposes observed effects for that case. Provider payload ingestion, identity verification, contractual rule discovery, and settlement reconciliation are outside the lab.

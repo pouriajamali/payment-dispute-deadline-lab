@@ -6,12 +6,19 @@ using DisputeLab;
 
 try
 {
+    if (args.Length == 4 && args[0] == "checklist")
+    {
+        var report = Checklist.Compare(Read<ChecklistInput>(args[1]), Read<ChecklistGold>(args[2]),
+            Read<ChecklistCandidate>(args[3]));
+        Console.WriteLine(JsonSerializer.Serialize(report, LabJson.Options));
+        return 0;
+    }
+
     if (args.Length < 2 || args[0] != "replay")
-        throw new ArgumentException("Usage: DisputeLab replay CASE.json [--as-of UTC] [--html PATH] [--walkthrough]");
+        throw new ArgumentException("Usage: DisputeLab replay CASE.json [--as-of UTC] [--html PATH] [--walkthrough]\n       DisputeLab checklist INPUT.json GOLD.json CANDIDATE.json");
 
     var options = ParseOptions(args.AsSpan(2));
-    var file = JsonSerializer.Deserialize<CaseFile>(File.ReadAllText(args[1]), LabJson.Options)
-        ?? throw new InvalidDataException("A case file is required.");
+    var file = Read<CaseFile>(args[1]);
     var observedAt = options.AsOf ?? TimeProvider.System.GetUtcNow();
     var state = new Replay(new FixedClock(observedAt)).Run(file);
     var json = options.Walkthrough
@@ -33,6 +40,10 @@ catch (Exception error) when (error is IOException or JsonException or InvalidDa
     Console.Error.WriteLine(error.Message);
     return 2;
 }
+
+static T Read<T>(string path) where T : class =>
+    JsonSerializer.Deserialize<T>(File.ReadAllText(path), LabJson.Options)
+    ?? throw new InvalidDataException($"Expected a JSON object in {path}.");
 
 static CaseState[] BuildSnapshots(CaseFile file, DateTimeOffset observedAt)
 {

@@ -1,0 +1,116 @@
+{
+  "rules": [
+    {
+      "reason": "GOODS_NOT_RECEIVED",
+      "required": [
+        "order_record",
+        "delivery_confirmation",
+        "customer_communication"
+      ]
+    },
+    {
+      "reason": "DUPLICATE_PROCESSING",
+      "required": [
+        "order_record",
+        "transaction_comparison"
+      ]
+    },
+    {
+      "reason": "CANCELLED_RECURRING",
+      "required": [
+        "cancellation_record",
+        "recurring_authorization",
+        "customer_communication"
+      ]
+    },
+    {
+      "reason": "SERVICE_NOT_PROVIDED",
+      "required": [
+        "order_record",
+        "service_completion",
+        "customer_communication"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "goods",
+      "reason": "GOODS_NOT_RECEIVED",
+      "documents": [
+        {
+          "docId": "goods-order",
+          "type": "order_record",
+          "text": "The accepted order item and amount are listed."
+        },
+        {
+          "docId": "goods-label",
+          "type": "delivery_confirmation",
+          "text": "A label was printed. The courier has not received the package."
+        },
+        {
+          "docId": "goods-email",
+          "type": "customer_communication",
+          "text": "Email log records the delivery question and merchant response."
+        }
+      ]
+    },
+    {
+      "caseId": "duplicate",
+      "reason": "DUPLICATE_PROCESSING",
+      "documents": [
+        {
+          "docId": "duplicate-order",
+          "type": "order_record",
+          "text": "The source record shows an accepted order."
+        },
+        {
+          "docId": "duplicate-diff",
+          "type": "transaction_comparison",
+          "text": "An analyst compared both posted amounts and identified distinct item orders."
+        }
+      ]
+    },
+    {
+      "caseId": "cancelled",
+      "reason": "CANCELLED_RECURRING",
+      "documents": [
+        {
+          "docId": "cancelled-date",
+          "type": "cancellation_record",
+          "text": "The dated cancellation request and confirmation are attached."
+        },
+        {
+          "docId": "cancelled-email",
+          "type": "customer_communication",
+          "text": "Email log records the customer's cancellation inquiry and reply."
+        },
+        {
+          "docId": "cancelled-invoice",
+          "type": "recurring_authorization",
+          "text": "The merchant generated an invoice draft. No customer authorization is recorded."
+        }
+      ]
+    },
+    {
+      "caseId": "service",
+      "reason": "SERVICE_NOT_PROVIDED",
+      "documents": [
+        {
+          "docId": "service-order",
+          "type": "order_record",
+          "text": "Signed booking record includes booked service."
+        },
+        {
+          "docId": "service-signoff",
+          "type": "service_completion",
+          "text": "Customer-signed work-completion record confirms the booked service took place."
+        }
+      ]
+    },
+    {
+      "caseId": "empty",
+      "reason": "DUPLICATE_PROCESSING",
+      "documents": []
+    }
+  ]
+}
