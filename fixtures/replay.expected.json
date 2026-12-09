@@ -1,0 +1,72 @@
+[
+  {
+    "asOf": "2026-10-15T11:40:10Z",
+    "defenseWindow": "OPEN",
+    "confirmation": "AWAITING",
+    "operations": "PREPARE_DEFENSE",
+    "financial": "NO_MOVEMENT_OBSERVED",
+    "netMinor": 0,
+    "duplicates": 0,
+    "evidenceRef": "evt-open"
+  },
+  {
+    "asOf": "2026-10-15T11:59:59Z",
+    "defenseWindow": "SUBMITTED_ON_TIME",
+    "confirmation": "AWAITING",
+    "operations": "AWAIT_CONFIRMATION",
+    "financial": "DEBITED",
+    "netMinor": -12900,
+    "duplicates": 0,
+    "evidenceRef": "evt-receipt"
+  },
+  {
+    "asOf": "2026-10-15T12:00:01Z",
+    "defenseWindow": "SUBMITTED_ON_TIME",
+    "confirmation": "AWAITING",
+    "operations": "AWAIT_CONFIRMATION",
+    "financial": "DEBITED",
+    "netMinor": -12900,
+    "duplicates": 0,
+    "evidenceRef": "evt-receipt"
+  },
+  {
+    "asOf": "2026-10-15T12:03:00Z",
+    "defenseWindow": "SUBMITTED_ON_TIME",
+    "confirmation": "RECEIVED_LATE",
+    "operations": "NONE",
+    "financial": "DEBITED",
+    "netMinor": -12900,
+    "duplicates": 0,
+    "evidenceRef": null
+  },
+  {
+    "asOf": "2026-10-15T12:14:00Z",
+    "defenseWindow": "SUBMITTED_ON_TIME",
+    "confirmation": "RECEIVED_LATE",
+    "operations": "MONITOR_REVERSAL",
+    "financial": "REVERSAL_PROVISIONAL",
+    "netMinor": 0,
+    "duplicates": 0,
+    "evidenceRef": "evt-reversal"
+  },
+  {
+    "asOf": "2026-10-15T12:15:00Z",
+    "defenseWindow": "SUBMITTED_ON_TIME",
+    "confirmation": "RECEIVED_LATE",
+    "operations": "MONITOR_REVERSAL",
+    "financial": "REVERSAL_PROVISIONAL",
+    "netMinor": 0,
+    "duplicates": 1,
+    "evidenceRef": "evt-reversal"
+  },
+  {
+    "asOf": "2026-10-15T12:21:00Z",
+    "defenseWindow": "SUBMITTED_ON_TIME",
+    "confirmation": "RECEIVED_LATE",
+    "operations": "RECONCILE_SECOND_CHARGEBACK",
+    "financial": "SECOND_CHARGEBACK",
+    "netMinor": -12900,
+    "duplicates": 1,
+    "evidenceRef": "evt-second"
+  }
+]

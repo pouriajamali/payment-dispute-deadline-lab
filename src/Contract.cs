@@ -41,7 +41,9 @@ public sealed record CaseState(
     string CaseId, DateTimeOffset ObservedAt, DateTimeOffset Deadline, string DeadlineSource,
     DefenseWindow DefenseWindow, ConfirmationTiming Confirmation, OperationsAction Operations,
     FinancialOutcome Financial, long NetMinor, string Currency, string? SubmissionEvidence,
-    DefenseWindow ArrivalOnlyComparison, IReadOnlyList<Delivery> Timeline);
+    DefenseWindow ArrivalOnlyComparison, IReadOnlyList<Delivery> Timeline, IReadOnlyList<WorkItem> Queue);
+
+public sealed record Walkthrough(CaseState Current, CaseState[] Snapshots);
 
 public static class LabJson
 {

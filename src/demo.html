@@ -34,6 +34,10 @@ time { white-space:nowrap; font-size:.9rem }
 time.after { color:var(--amber) }
 #detail { border-left:3px solid var(--green); padding:10px 14px; background:var(--panel); overflow-wrap:anywhere }
 #comparison { color:var(--amber) }
+.snapshot-control { margin:16px 0 }
+.snapshot-control label { margin-right:8px }
+#queue { margin:6px 0; padding-left:24px }
+#queue li { padding:5px 0; overflow-wrap:anywhere }
 @media(max-width:760px) { main { padding:26px 16px } header { align-items:start; flex-direction:column } .status { grid-template-columns:1fr } }
 </style>
 </head>
@@ -44,12 +48,16 @@ time.after { color:var(--amber) }
   <div id="clock"><small>Defense cutoff · UTC</small><br><time id="deadline"></time></div>
 </header>
 <ul class="status" aria-label="Case state">
-  <li><small>Defense window</small><strong id="defense"></strong><span id="confirmation"></span></li>
-  <li><small>Operations</small><strong id="operations"></strong><span id="proof" class="mono muted"></span></li>
+  <li><small>Defense window</small><strong id="defense"></strong><span id="confirmation"></span><br><span id="proof" class="mono muted"></span></li>
+  <li><small>Operations</small><strong id="operations"></strong></li>
   <li><small>Financial outcome</small><strong id="financial"></strong><span id="net" class="mono"></span></li>
 </ul>
 <section>
   <h2>Event timeline</h2>
+  <div id="snapshot-control" class="snapshot-control" hidden>
+    <label for="snapshot">As of UTC</label>
+    <select id="snapshot"></select>
+  </div>
   <p class="muted">Delivery order · select an event to inspect its record.</p>
   <div id="timeline" tabindex="0" role="region" aria-label="Scrollable two-row event timeline">
     <table>
@@ -64,11 +72,15 @@ time.after { color:var(--amber) }
   <p id="comparison"></p>
   <p id="source" class="muted mono"></p>
 </section>
+<section aria-labelledby="queue-title">
+  <h2 id="queue-title">Operations queue</h2>
+  <ul id="queue" aria-live="polite"></ul>
+</section>
 </main>
 <script id="data" type="application/json">{{RESULT_JSON}}</script>
 <script>
 'use strict';
-const state = JSON.parse(document.getElementById('data').textContent);
+const data = JSON.parse(document.getElementById('data').textContent);
 const byId = id => document.getElementById(id);
 const put = (id,value) => { byId(id).textContent = value; };
 const labels = {
@@ -89,6 +101,18 @@ function render(state) {
   put('net',state.currency + ' ' + state.netMinor + ' minor units');
   put('comparison','Receipt-time-only comparison: ' + sentence(state.arrivalOnlyComparison));
   put('source','Deadline source: ' + state.deadlineSource);
+  const queue = byId('queue');
+  queue.replaceChildren();
+  for (const entry of state.queue) {
+    const row = document.createElement('li');
+    row.textContent = sentence(entry.action) + ' · ' + entry.evidenceRefs.join(' · ');
+    queue.append(row);
+  }
+  if (!state.queue.length) {
+    const row = document.createElement('li');
+    row.textContent = 'No open actions';
+    queue.append(row);
+  }
   for (const id of ['head','occurred','received']) {
     const row = byId(id);
     while (row.children.length > 1) row.lastElementChild.remove();
@@ -124,7 +148,20 @@ function render(state) {
   }
   inspect(...(selected ?? []));
 }
-render(state);
+if (data.snapshots) {
+  const selector = byId('snapshot');
+  byId('snapshot-control').hidden = false;
+  for (const snapshot of data.snapshots) {
+    const option = document.createElement('option');
+    option.value = snapshot.observedAt;
+    option.textContent = snapshot.observedAt.replace('T',' ').replace('Z','');
+    selector.append(option);
+  }
+  selector.value = data.current.observedAt;
+  selector.addEventListener('change', () =>
+    render(data.snapshots.find(snapshot => snapshot.observedAt === selector.value)));
+}
+render(data.current ?? data);
 </script>
 </body>
 </html>

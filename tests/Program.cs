@@ -56,4 +56,43 @@ Reject<JsonException>("offset omitted", () =>
     JsonSerializer.Deserialize<CaseFile>(File.ReadAllText(Path.Combine(folder, "reference.json")).Replace("Z\"", "\""), LabJson.Options));
 Reject<InvalidDataException>("negative amount", () =>
     At(final, input with { Events = [.. input.Events, retry with { EventId = "bad", AmountMinor = -1 }] }));
+using var snapshots = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "replay.expected.json")));
+foreach (var item in snapshots.RootElement.EnumerateArray())
+{
+    var asOf = item.GetProperty("asOf").GetDateTimeOffset();
+    var snapshot = At(asOf);
+    var actual = JsonSerializer.SerializeToElement(snapshot, LabJson.Options);
+    var stamp = asOf.ToString("HH:mm:ss");
+    foreach (var field in new[] { "defenseWindow", "confirmation", "operations", "financial" })
+        Equal($"{stamp} {field}", item.GetProperty(field).GetString(), actual.GetProperty(field).GetString());
+    Equal($"{stamp} netMinor", item.GetProperty("netMinor").GetInt64(), snapshot.NetMinor);
+    Equal($"{stamp} duplicate deliveries", item.GetProperty("duplicates").GetInt32(), snapshot.Timeline.Count(delivery => delivery.Duplicate));
+    var reference = item.GetProperty("evidenceRef").GetString();
+    if (reference is null)
+        Equal($"{stamp} no queue item", 0, snapshot.Queue.Count);
+    else
+        Equal($"{stamp} queue evidence", true, snapshot.Queue.Single().EvidenceRefs.Contains(reference));
+}
+Equal("same queue on redelivery", JsonSerializer.Serialize(At(close.AddMinutes(14)).Queue, LabJson.Options),
+    JsonSerializer.Serialize(At(close.AddMinutes(15)).Queue, LabJson.Options));
+
+CaseFile WithSubmission(DateTimeOffset issuedAt, DateTimeOffset receivedAt) => input with
+{
+    Events = input.Events.Select(item => item.Kind == EventKind.SubmissionReceipt
+        ? item with { OccurredAt = issuedAt, ReceivedAt = receivedAt } : item).ToArray()
+};
+
+var oneSecondBefore = close.AddSeconds(-1);
+var oneSecondAfter = close.AddSeconds(1);
+Equal("receipt one second before", DefenseWindow.SubmittedOnTime, At(final, WithSubmission(oneSecondBefore, oneSecondBefore)).DefenseWindow);
+Equal("receipt one second after", DefenseWindow.SubmittedLate, At(final, WithSubmission(oneSecondAfter, oneSecondAfter)).DefenseWindow);
+var delayedReceipt = WithSubmission(oneSecondBefore, close.AddSeconds(2));
+Equal("late delivery hides timely evidence", DefenseWindow.NeedsReview, At(oneSecondAfter, delayedReceipt).DefenseWindow);
+Equal("timely evidence classified once visible", DefenseWindow.SubmittedOnTime, At(close.AddSeconds(2), delayedReceipt).DefenseWindow);
+var noProof = input with { Events = input.Events.Where(item => item.Kind != EventKind.SubmissionReceipt).ToArray() };
+var unresolved = At(final, noProof);
+Equal("financial action does not hide unresolved evidence", OperationsAction.ReviewSubmissionEvidence,
+    unresolved.Queue[1].Action);
+Equal("missing receipt queue references contract", true,
+    unresolved.Queue[1].EvidenceRefs.Contains(input.Contract.DeadlineSource));
 Console.WriteLine($"{checks} checks passed.");

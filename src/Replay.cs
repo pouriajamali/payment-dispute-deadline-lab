@@ -65,19 +65,11 @@ public sealed class Replay(TimeProvider clock)
         if (net is < -MaxExactDemoInteger or > MaxExactDemoInteger)
             throw new InvalidDataException("Net movement exceeds the exact integer range of the demo.");
 
-        var action = (window, timing, financial) switch
-        {
-            (_, _, FinancialOutcome.SecondChargeback) => OperationsAction.ReconcileSecondChargeback,
-            (DefenseWindow.NeedsReview, _, _) => OperationsAction.ReviewSubmissionEvidence,
-            (DefenseWindow.Open, _, _) => OperationsAction.PrepareDefense,
-            (DefenseWindow.SubmittedLate, _, _) => OperationsAction.ReviewLateSubmission,
-            (_, _, FinancialOutcome.ReversalProvisional) => OperationsAction.MonitorReversal,
-            (_, ConfirmationTiming.Awaiting, _) => OperationsAction.AwaitConfirmation,
-            _ => OperationsAction.None
-        };
-
+        var queue = OperationsQueue.Build(contract, window, timing, financial, movements.LastOrDefault(),
+            receipt, canonical.Values);
+        var action = queue.FirstOrDefault()?.Action ?? OperationsAction.None;
         return new(contract.CaseId, observedAt, contract.Deadline, contract.DeadlineSource,
-            window, timing, action, financial, net, contract.Currency, receipt?.EvidenceRef, comparison, deliveries);
+            window, timing, action, financial, net, contract.Currency, receipt?.EvidenceRef, comparison, deliveries, queue);
     }
 
     private static void Validate(CaseFile file)

@@ -12,12 +12,14 @@ From the extracted source ZIP or repository root with the .NET 10 SDK (`global.j
 
 ```shell
 dotnet run --project tests/Checks.csproj -- fixtures
-dotnet run --project src/DisputeLab.csproj -- replay fixtures/reference.json --html dispute-demo.html
+dotnet run --project src/DisputeLab.csproj -- replay fixtures/reference.json --as-of 2026-10-15T12:21:00Z --walkthrough --html dispute-demo.html
 ```
 
-Open `dispute-demo.html` in a browser and select an event to inspect its record. The CLI emits the same JSON used by the HTML. The output should show `SUBMITTED_ON_TIME`, `RECEIVED_LATE`, `RECONCILE_SECOND_CHARGEBACK`, and `SECOND_CHARGEBACK` with a net movement of **−12900 EUR minor units**.
+Open `dispute-demo.html` in a browser and select an event to inspect its record. Choose an as-of time to see the queue and balance before and after the retry. Omit the walkthrough flag to emit a single state. The case contract supplies the cutoff, even when replaying an earlier snapshot. The CLI emits the same JSON used by the HTML. The output should show `SUBMITTED_ON_TIME`, `RECEIVED_LATE`, `RECONCILE_SECOND_CHARGEBACK`, and `SECOND_CHARGEBACK` with a net movement of **−12900 EUR minor units**.
 
 [Reference fixture](fixtures/reference.json) · [Independent expected output](fixtures/reference.expected.json) · [Executable checks](tests/Program.cs) · [Replay ADR](docs/0001-replay-contract.md)
+
+[Snapshot expectations](fixtures/replay.expected.json) · [Historical replay and queue ADR](docs/0002-as-of-queue.md)
 
 ## Scope
 
