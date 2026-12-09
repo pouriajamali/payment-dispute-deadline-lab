@@ -1,0 +1,58 @@
+{
+  "contract": {
+    "caseId": "DISPUTE-042",
+    "deadline": "2026-10-15T12:00:00Z",
+    "deadlineSource": "case-contract/synthetic-042#defense-cutoff",
+    "trustedReceiptRef": "receipt/synthetic-042",
+    "currency": "EUR"
+  },
+  "events": [
+    {
+      "eventId": "evt-open",
+      "kind": "NOTIFICATION_OF_CHARGEBACK",
+      "occurredAt": "2026-10-15T11:40:00Z",
+      "receivedAt": "2026-10-15T11:40:10Z"
+    },
+    {
+      "eventId": "evt-debit",
+      "kind": "CHARGEBACK",
+      "occurredAt": "2026-10-15T11:45:00Z",
+      "receivedAt": "2026-10-15T11:46:00Z",
+      "amountMinor": 12900
+    },
+    {
+      "eventId": "evt-receipt",
+      "kind": "SUBMISSION_RECEIPT",
+      "occurredAt": "2026-10-15T11:59:00Z",
+      "receivedAt": "2026-10-15T11:59:15Z",
+      "evidenceRef": "receipt/synthetic-042"
+    },
+    {
+      "eventId": "evt-confirm",
+      "kind": "INFORMATION_SUPPLIED",
+      "occurredAt": "2026-10-15T11:59:50Z",
+      "receivedAt": "2026-10-15T12:03:00Z"
+    },
+    {
+      "eventId": "evt-reversal",
+      "kind": "CHARGEBACK_REVERSED",
+      "occurredAt": "2026-10-15T12:12:00Z",
+      "receivedAt": "2026-10-15T12:14:00Z",
+      "amountMinor": 12900
+    },
+    {
+      "eventId": "evt-reversal",
+      "kind": "CHARGEBACK_REVERSED",
+      "occurredAt": "2026-10-15T12:12:00Z",
+      "receivedAt": "2026-10-15T12:15:00Z",
+      "amountMinor": 12900
+    },
+    {
+      "eventId": "evt-second",
+      "kind": "SECOND_CHARGEBACK",
+      "occurredAt": "2026-10-15T12:19:00Z",
+      "receivedAt": "2026-10-15T12:21:00Z",
+      "amountMinor": 12900
+    }
+  ]
+}

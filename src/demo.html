@@ -1,0 +1,130 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Pouria Jamali. SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispute Deadline Replay</title>
+<style>
+:root { color-scheme:dark; --bg:#101b20; --panel:#17282e; --line:#335057; --ink:#edf4f0; --muted:#a9c2bf; --green:#b5ecc6; --amber:#ffd99d }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.5 system-ui,sans-serif }
+main { width:min(1220px, 100%); margin:auto; padding:40px 32px 56px }
+header { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; border-bottom:1px solid var(--line); padding-bottom:24px }
+h1 { margin:0; font-size:clamp(2rem, 5vw, 3.4rem); line-height:1.04; letter-spacing:-.055em }
+h2 { font-size:1.25rem; margin:0 0 8px }
+p { margin:8px 0 }
+small, .muted { color:var(--muted) }
+.mono, time { font-family:ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums }
+#clock { flex:none; color:var(--green) }
+.status { list-style:none; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:24px 0 }
+.status li { background:var(--panel); border:1px solid var(--line); padding:15px 18px; min-width:0 }
+.status strong { display:block; margin:4px 0; color:var(--green); font-size:1.22rem }
+section { margin-top:28px }
+#timeline { overflow-x:auto; border:1px solid var(--line); margin-top:12px }
+table { width:100%; border-collapse:collapse; text-align:left; background:var(--panel) }
+th,td { padding:14px 10px; border:1px solid var(--line); min-width:102px; vertical-align:top }
+thead th { background:#20363d; font-size:.84rem }
+tbody th { color:var(--muted); font-size:.85rem }
+button, select { background:#243d43; color:var(--ink); border:1px solid #607f84; border-radius:4px; padding:6px 8px; font:inherit }
+button { cursor:pointer; text-align:left; width:100%; min-height:56px }
+button[aria-pressed="true"] { background:var(--green); color:#102519; border-color:var(--green) }
+button:focus-visible, select:focus-visible { outline:3px solid var(--amber); outline-offset:2px }
+time { white-space:nowrap; font-size:.9rem }
+time.after { color:var(--amber) }
+#detail { border-left:3px solid var(--green); padding:10px 14px; background:var(--panel); overflow-wrap:anywhere }
+#comparison { color:var(--amber) }
+@media(max-width:760px) { main { padding:26px 16px } header { align-items:start; flex-direction:column } .status { grid-template-columns:1fr } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><p id="case" class="mono muted"></p><h1>Dispute Deadline Replay</h1></div>
+  <div id="clock"><small>Defense cutoff · UTC</small><br><time id="deadline"></time></div>
+</header>
+<ul class="status" aria-label="Case state">
+  <li><small>Defense window</small><strong id="defense"></strong><span id="confirmation"></span></li>
+  <li><small>Operations</small><strong id="operations"></strong><span id="proof" class="mono muted"></span></li>
+  <li><small>Financial outcome</small><strong id="financial"></strong><span id="net" class="mono"></span></li>
+</ul>
+<section>
+  <h2>Event timeline</h2>
+  <p class="muted">Delivery order · select an event to inspect its record.</p>
+  <div id="timeline" tabindex="0" role="region" aria-label="Scrollable two-row event timeline">
+    <table>
+      <thead><tr id="head"><th scope="col">UTC</th></tr></thead>
+      <tbody>
+        <tr id="occurred"><th scope="row">Occurrence</th></tr>
+        <tr id="received"><th scope="row">Receipt</th></tr>
+      </tbody>
+    </table>
+  </div>
+  <p id="detail" aria-live="polite"></p>
+  <p id="comparison"></p>
+  <p id="source" class="muted mono"></p>
+</section>
+</main>
+<script id="data" type="application/json">{{RESULT_JSON}}</script>
+<script>
+'use strict';
+const state = JSON.parse(document.getElementById('data').textContent);
+const byId = id => document.getElementById(id);
+const put = (id,value) => { byId(id).textContent = value; };
+const labels = {
+  NOTIFICATION_OF_CHARGEBACK:'Notice', CHARGEBACK:'Chargeback', SUBMISSION_RECEIPT:'Defense receipt',
+  INFORMATION_SUPPLIED:'Confirmation', CHARGEBACK_REVERSED:'Reversal', SECOND_CHARGEBACK:'Second chargeback'
+};
+const sentence = value => value[0] + value.slice(1).toLowerCase().replaceAll('_',' ');
+const hour = value => new Date(value).toISOString().slice(11, 19);
+function render(state) {
+  put('case',state.caseId + ' · synthetic case');
+  put('deadline',state.deadline.replace('T',' ').replace('Z',''));
+  byId('deadline').dateTime = state.deadline;
+  put('defense',sentence(state.defenseWindow));
+  put('confirmation',state.confirmation === 'AWAITING' ? 'Awaiting confirmation' : 'Confirmation ' + sentence(state.confirmation).toLowerCase());
+  put('operations',sentence(state.operations));
+  put('proof',state.submissionEvidence ?? 'Submission proof unavailable');
+  put('financial',sentence(state.financial));
+  put('net',state.currency + ' ' + state.netMinor + ' minor units');
+  put('comparison','Receipt-time-only comparison: ' + sentence(state.arrivalOnlyComparison));
+  put('source','Deadline source: ' + state.deadlineSource);
+  for (const id of ['head','occurred','received']) {
+    const row = byId(id);
+    while (row.children.length > 1) row.lastElementChild.remove();
+  }
+  const inspect = (item, button) => {
+    for (const candidate of byId('head').querySelectorAll('button')) candidate.setAttribute('aria-pressed','false');
+    if (button) button.setAttribute('aria-pressed','true');
+    put('detail',item ? [item.eventId, labels[item.kind], 'Occurred ' + item.occurredAt, 'Received ' + item.receivedAt,
+      item.evidenceRef, item.amountMinor === null ? null : state.currency + ' ' + item.amountMinor + ' minor units',
+      item.duplicate ? 'Duplicate delivery ignored by replay' : null].filter(Boolean).join(' · ') : 'No events received at this time.');
+  };
+  let selected;
+  for (const item of state.timeline) {
+    const heading = document.createElement('th');
+    heading.scope = 'col';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-pressed','false');
+    button.textContent = labels[item.kind] + (item.duplicate ? ' · retry' : '');
+    button.onclick = () => inspect(item, button);
+    heading.append(button);
+    byId('head').append(heading);
+    if (!selected || item.kind === 'INFORMATION_SUPPLIED') selected = [item,button];
+    for (const [id,value] of [['occurred',item.occurredAt],['received',item.receivedAt]]) {
+      const cell = document.createElement('td');
+      const time = document.createElement('time');
+      time.dateTime = value;
+      time.textContent = hour(value);
+      if (Date.parse(value) > Date.parse(state.deadline)) time.className = 'after';
+      cell.append(time);
+      byId(id).append(cell);
+    }
+  }
+  inspect(...(selected ?? []));
+}
+render(state);
+</script>
+</body>
+</html>

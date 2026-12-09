@@ -1,0 +1,13 @@
+{
+  "defenseWindow": "SUBMITTED_ON_TIME",
+  "confirmation": "RECEIVED_LATE",
+  "operations": "RECONCILE_SECOND_CHARGEBACK",
+  "financial": "SECOND_CHARGEBACK",
+  "netMinor": -12900,
+  "currency": "EUR",
+  "submissionEvidence": "receipt/synthetic-042",
+  "arrivalOnlyComparison": "SUBMITTED_LATE",
+  "duplicateEventIds": [
+    "evt-reversal"
+  ]
+}
