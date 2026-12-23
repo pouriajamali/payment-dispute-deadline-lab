@@ -1,5 +1,7 @@
 # Dispute Deadline Replay
 
+Maintained by [Pouria Jamali](https://github.com/pouriajamali) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 A **C# / .NET 10 lab for payment dispute operations**. Replay a case as an operator saw it at any UTC instant and inspect the evidence behind the next action. In the reference case, a trusted receipt proves the defense was submitted at 11:59 UTC, before the 12:00 cutoff. The confirmation arrives at 12:03. A rule based only on when the confirmation arrived would mark the defense late.
 
 [Download the interactive HTML demo](https://github.com/pouriajamali/payment-dispute-deadline-lab/releases/download/v1.2.0/dispute-demo.html) · [Latest tested release](https://github.com/pouriajamali/payment-dispute-deadline-lab/releases/latest) · [Run locally](#quickstart)
@@ -47,6 +49,6 @@ The lab runs offline with no NuGet feeds. It replays a single case with normaliz
 
 Use [GitHub Issues](https://github.com/pouriajamali/payment-dispute-deadline-lab/issues) for questions, bugs or proposed changes. For a bug, include the release or commit, SDK version, reproduction command, and expected and actual results with a synthetic fixture. For changes to replay behavior, run the Quickstart checks locally and include the fixture and expected result that exercise the change.
 
-Private vulnerability reporting is currently unavailable for this repository. Keep vulnerability details and sensitive data out of public issues.
+Use the [private reporting instructions](SECURITY.md) for security issues.
 
 Author and maintainer: [Pouria Jamali](https://github.com/pouriajamali). [MIT License](LICENSE).
