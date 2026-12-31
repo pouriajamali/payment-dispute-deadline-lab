@@ -7,6 +7,17 @@ public sealed record WorkItem(string WorkId, OperationsAction Action, string[] E
 
 internal static class OperationsQueue
 {
+    internal static int Priority(OperationsAction action) => action switch
+    {
+        OperationsAction.ReconcileSecondChargeback => 0,
+        OperationsAction.ReviewSubmissionEvidence => 1,
+        OperationsAction.PrepareDefense => 2,
+        OperationsAction.ReviewLateSubmission => 3,
+        OperationsAction.MonitorReversal => 4,
+        OperationsAction.AwaitConfirmation => 5,
+        _ => throw new ArgumentOutOfRangeException(nameof(action))
+    };
+
     public static WorkItem[] Build(CaseContract contract, DefenseWindow window, ConfirmationTiming confirmation,
         FinancialOutcome financial, DisputeEvent? lastMovement, DisputeEvent? submittedReceipt,
         IReadOnlyCollection<DisputeEvent> observed)
@@ -30,7 +41,7 @@ internal static class OperationsQueue
             Add(OperationsAction.MonitorReversal, [lastMovement?.EventId]);
         if (window == DefenseWindow.SubmittedOnTime && confirmation == ConfirmationTiming.Awaiting)
             Add(OperationsAction.AwaitConfirmation, [submittedReceipt?.EvidenceRef, submittedReceipt?.EventId]);
-        return work.ToArray();
+        return work.OrderBy(item => Priority(item.Action)).ToArray();
 
         void Add(OperationsAction action, string?[] references) =>
             work.Add(new($"{contract.CaseId}/{action}", action, references.OfType<string>().Distinct().ToArray()));

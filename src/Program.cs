@@ -8,27 +8,39 @@ try
 {
     if (args.Length == 4 && args[0] == "checklist")
     {
-        var report = Checklist.Compare(Read<ChecklistInput>(args[1]), Read<ChecklistGold>(args[2]),
+        var checklistReport = Checklist.Compare(Read<ChecklistInput>(args[1]), Read<ChecklistGold>(args[2]),
             Read<ChecklistCandidate>(args[3]));
-        Console.WriteLine(JsonSerializer.Serialize(report, LabJson.Options));
+        Console.WriteLine(JsonSerializer.Serialize(checklistReport, LabJson.Options));
         return 0;
     }
 
-    if (args.Length < 2 || args[0] != "replay")
-        throw new ArgumentException("Usage: DisputeLab replay CASE.json [--as-of UTC] [--html PATH] [--walkthrough]\n       DisputeLab checklist INPUT.json GOLD.json CANDIDATE.json");
+    if (args.Length < 2 || args[0] is not ("replay" or "replay-portfolio"))
+        throw new ArgumentException("Usage: DisputeLab replay CASE.json [--as-of UTC] [--html PATH] [--walkthrough]\n       DisputeLab replay-portfolio PORTFOLIO.json [--as-of UTC] [--html PATH]\n       DisputeLab checklist INPUT.json GOLD.json CANDIDATE.json");
 
     var options = ParseOptions(args.AsSpan(2));
-    var file = Read<CaseFile>(args[1]);
     var observedAt = options.AsOf ?? TimeProvider.System.GetUtcNow();
-    var state = new Replay(new FixedClock(observedAt)).Run(file);
-    var json = options.Walkthrough
-        ? JsonSerializer.Serialize(new Walkthrough(state, BuildSnapshots(file, observedAt)), LabJson.Options)
-        : JsonSerializer.Serialize(state, LabJson.Options);
+    var portfolio = args[0] == "replay-portfolio";
+    if (portfolio && options.Walkthrough)
+        throw new ArgumentException("Replay a portfolio at one as-of time per invocation.");
+
+    object report;
+    if (portfolio)
+    {
+        report = new PortfolioReplay(new FixedClock(observedAt)).Run(Read<PortfolioFile>(args[1]));
+    }
+    else
+    {
+        var file = Read<CaseFile>(args[1]);
+        var state = new Replay(new FixedClock(observedAt)).Run(file);
+        report = options.Walkthrough ? new Walkthrough(state, BuildSnapshots(file, observedAt)) : state;
+    }
+
+    var json = JsonSerializer.Serialize(report, LabJson.Options);
     if (options.Html is { } html)
     {
         if (Path.GetFullPath(html).Equals(Path.GetFullPath(args[1]), StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Choose a distinct path for HTML output.");
-        using var template = new StreamReader(typeof(Replay).Assembly.GetManifestResourceStream("demo.html")!);
+        using var template = new StreamReader(typeof(Replay).Assembly.GetManifestResourceStream(portfolio ? "portfolio.html" : "demo.html")!);
         File.WriteAllText(html, template.ReadToEnd().Replace("{{RESULT_JSON}}", json, StringComparison.Ordinal));
     }
     Console.WriteLine(json);

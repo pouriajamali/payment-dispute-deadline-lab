@@ -126,4 +126,5 @@ Reject<InvalidDataException>("missing candidate case", () =>
     Checklist.Compare(checklistInput, gold, candidate with { Cases = candidate.Cases.Skip(1).ToArray() }));
 Reject<InvalidDataException>("duplicate candidate case", () =>
     Checklist.Compare(checklistInput, gold, candidate with { Cases = [.. candidate.Cases, candidate.Cases[0]] }));
+checks += PortfolioChecks.Run(folder);
 Console.WriteLine($"{checks} checks passed.");

@@ -1,0 +1,218 @@
+[
+  {
+    "asOf": "2026-10-15T11:59:59Z",
+    "queue": [
+      "CASE-D/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-A/PREPARE_DEFENSE",
+      "CASE-B/PREPARE_DEFENSE",
+      "CASE-C/PREPARE_DEFENSE"
+    ],
+    "cases": [
+      {
+        "defense": "OPEN",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "OPEN",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "OPEN",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": false
+      }
+    ]
+  },
+  {
+    "asOf": "2026-10-15T12:00:00Z",
+    "queue": [
+      "CASE-D/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-A/PREPARE_DEFENSE",
+      "CASE-B/PREPARE_DEFENSE",
+      "CASE-C/PREPARE_DEFENSE"
+    ],
+    "cases": [
+      {
+        "defense": "OPEN",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "OPEN",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "OPEN",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": false
+      }
+    ]
+  },
+  {
+    "asOf": "2026-10-15T12:00:01Z",
+    "queue": [
+      "CASE-D/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-A/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-C/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-B/REVIEW_LATE_SUBMISSION"
+    ],
+    "cases": [
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "SUBMITTED_LATE",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": false
+      }
+    ]
+  },
+  {
+    "asOf": "2026-10-15T12:00:03Z",
+    "queue": [
+      "CASE-D/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-C/RECONCILE_SECOND_CHARGEBACK",
+      "CASE-A/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-C/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-B/REVIEW_LATE_SUBMISSION"
+    ],
+    "cases": [
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "RECEIVED_LATE",
+        "closed": false
+      },
+      {
+        "defense": "SUBMITTED_LATE",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": false
+      }
+    ]
+  },
+  {
+    "asOf": "2026-10-15T12:00:04Z",
+    "queue": [
+      "CASE-D/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-C/RECONCILE_SECOND_CHARGEBACK",
+      "CASE-C/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-B/REVIEW_LATE_SUBMISSION"
+    ],
+    "cases": [
+      {
+        "defense": "SUBMITTED_ON_TIME",
+        "confirmation": "RECEIVED_LATE",
+        "closed": false
+      },
+      {
+        "defense": "SUBMITTED_LATE",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": false
+      }
+    ]
+  },
+  {
+    "asOf": "2026-10-15T12:00:05Z",
+    "queue": [
+      "CASE-D/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-C/RECONCILE_SECOND_CHARGEBACK",
+      "CASE-C/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-B/REVIEW_LATE_SUBMISSION"
+    ],
+    "cases": [
+      {
+        "defense": "SUBMITTED_ON_TIME",
+        "confirmation": "RECEIVED_LATE",
+        "closed": false
+      },
+      {
+        "defense": "SUBMITTED_LATE",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": false
+      }
+    ]
+  },
+  {
+    "asOf": "2026-10-15T12:00:06Z",
+    "queue": [
+      "CASE-D/REVIEW_SUBMISSION_EVIDENCE",
+      "CASE-B/REVIEW_LATE_SUBMISSION"
+    ],
+    "cases": [
+      {
+        "defense": "SUBMITTED_ON_TIME",
+        "confirmation": "RECEIVED_LATE",
+        "closed": false
+      },
+      {
+        "defense": "SUBMITTED_LATE",
+        "confirmation": "AWAITING",
+        "closed": false
+      },
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": true
+      },
+      {
+        "defense": "NEEDS_REVIEW",
+        "confirmation": "AWAITING",
+        "closed": false
+      }
+    ]
+  }
+]

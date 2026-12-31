@@ -7,9 +7,10 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Authors>Pouria Jamali</Authors>
     <Copyright>Copyright (c) 2026 Pouria Jamali</Copyright>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="demo.html" LogicalName="demo.html" />
+    <EmbeddedResource Include="portfolio.html" LogicalName="portfolio.html" />
   </ItemGroup>
 </Project>

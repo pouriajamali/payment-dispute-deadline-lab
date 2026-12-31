@@ -1,0 +1,107 @@
+{
+  "cases": [
+    {
+      "contract": {
+        "caseId": "CASE-C",
+        "currency": "JPY",
+        "deadline": "2026-10-15T12:00:00Z",
+        "deadlineSource": "contract/CASE-C",
+        "trustedReceiptRef": "receipt/CASE-C"
+      },
+      "events": [
+        {
+          "eventId": "debit",
+          "kind": "CHARGEBACK",
+          "occurredAt": "2026-10-15T11:45:00Z",
+          "receivedAt": "2026-10-15T11:45:00Z",
+          "amountMinor": 8000
+        },
+        {
+          "eventId": "second",
+          "kind": "SECOND_CHARGEBACK",
+          "occurredAt": "2026-10-15T12:00:02Z",
+          "receivedAt": "2026-10-15T12:00:02Z",
+          "amountMinor": 8000
+        },
+        {
+          "eventId": "second",
+          "kind": "SECOND_CHARGEBACK",
+          "occurredAt": "2026-10-15T12:00:02Z",
+          "receivedAt": "2026-10-15T12:00:05Z",
+          "amountMinor": 8000
+        }
+      ],
+      "closure": {
+        "occurredAt": "2026-10-15T12:00:05Z",
+        "receivedAt": "2026-10-15T12:00:06Z",
+        "evidenceRef": "closure/CASE-C"
+      }
+    },
+    {
+      "contract": {
+        "caseId": "CASE-B",
+        "currency": "USD",
+        "deadline": "2026-10-15T12:00:00Z",
+        "deadlineSource": "contract/CASE-B",
+        "trustedReceiptRef": "receipt/CASE-B"
+      },
+      "events": [
+        {
+          "eventId": "receipt",
+          "kind": "SUBMISSION_RECEIPT",
+          "occurredAt": "2026-10-15T12:00:01Z",
+          "receivedAt": "2026-10-15T12:00:01Z",
+          "evidenceRef": "receipt/CASE-B"
+        },
+        {
+          "eventId": "debit",
+          "kind": "CHARGEBACK",
+          "occurredAt": "2026-10-15T11:45:00Z",
+          "receivedAt": "2026-10-15T11:45:00Z",
+          "amountMinor": 4500
+        }
+      ]
+    },
+    {
+      "contract": {
+        "caseId": "CASE-D",
+        "currency": "GBP",
+        "deadline": "2026-10-15T11:59:58Z",
+        "deadlineSource": "contract/CASE-D",
+        "trustedReceiptRef": "receipt/CASE-D"
+      },
+      "events": []
+    },
+    {
+      "contract": {
+        "caseId": "CASE-A",
+        "currency": "EUR",
+        "deadline": "2026-10-15T12:00:00Z",
+        "deadlineSource": "contract/CASE-A",
+        "trustedReceiptRef": "receipt/CASE-A"
+      },
+      "events": [
+        {
+          "eventId": "receipt",
+          "kind": "SUBMISSION_RECEIPT",
+          "occurredAt": "2026-10-15T11:59:59Z",
+          "receivedAt": "2026-10-15T12:00:04Z",
+          "evidenceRef": "receipt/CASE-A"
+        },
+        {
+          "eventId": "debit",
+          "kind": "CHARGEBACK",
+          "occurredAt": "2026-10-15T11:45:00Z",
+          "receivedAt": "2026-10-15T11:45:00Z",
+          "amountMinor": 12900
+        },
+        {
+          "eventId": "confirm",
+          "kind": "INFORMATION_SUPPLIED",
+          "occurredAt": "2026-10-15T12:00:00Z",
+          "receivedAt": "2026-10-15T12:00:03Z"
+        }
+      ]
+    }
+  ]
+}

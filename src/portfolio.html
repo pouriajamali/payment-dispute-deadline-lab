@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Pouria Jamali. SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispute operations queue</title>
+<style>
+:root { color-scheme:dark; background:#112027; color:#eef7f4; font:16px/1.5 system-ui,sans-serif }
+* { box-sizing:border-box }
+main { max-width:1120px; margin:auto; padding:36px 24px }
+h1 { margin:0; font-size:clamp(1.8rem,6vw,3.2rem); letter-spacing:-.04em }
+h2 { margin-top:28px }
+.muted { color:#adc8c7 }
+.scroller { overflow-x:auto; border:1px solid #49696d }
+table { width:100%; border-collapse:collapse; text-align:left; background:#1a3138 }
+th, td { padding:12px; border-bottom:1px solid #49696d; vertical-align:top }
+thead { background:#25434a }
+td:first-child { font-variant-numeric:tabular-nums; color:#a9efc4 }
+select { font:inherit; background:#25434a; color:inherit; padding:5px; margin:0 0 0 10px }
+:focus-visible { outline:3px solid #ffcd8a; outline-offset:3px }
+#detail { background:#1a3138; border-left:3px solid #a9efc4; padding:12px 16px; overflow-wrap:anywhere }
+</style>
+</head>
+<body>
+<main>
+<h1>Dispute operations queue</h1>
+<p class="muted">Synthetic replay as of <time id="as-of"></time></p>
+<div class="scroller" tabindex="0" role="region" aria-label="Ranked operations queue">
+<table>
+<thead><tr><th scope="col">Rank</th><th scope="col">Case</th><th scope="col">Cutoff UTC</th><th scope="col">Action</th><th scope="col">Evidence</th></tr></thead>
+<tbody id="queue"></tbody>
+</table>
+</div>
+<h2>Inspect a case</h2>
+<label for="case">Case</label><select id="case"></select>
+<p id="detail" aria-live="polite"></p>
+</main>
+<script id="data" type="application/json">{{RESULT_JSON}}</script>
+<script>
+'use strict';
+const report = JSON.parse(document.getElementById('data').textContent);
+const clock = document.getElementById('as-of');
+clock.dateTime = report.observedAt;
+clock.textContent = report.observedAt;
+const label = value => value.toLowerCase().replaceAll('_', ' ');
+const queue = document.getElementById('queue');
+for (const item of report.queue) {
+  const row = queue.insertRow();
+  for (const value of [item.rank, item.caseId, item.deadline, label(item.action), item.evidenceRefs.join(', ')]) {
+    row.insertCell().textContent = value;
+  }
+}
+if (!report.queue.length) {
+  const empty = queue.insertRow().insertCell();
+  empty.colSpan = 5;
+  empty.textContent = 'No open work at this time.';
+}
+const picker = document.getElementById('case');
+for (const item of report.cases) {
+  const option = document.createElement('option');
+  option.value = item.state.caseId;
+  option.textContent = item.state.caseId + ' · ' + item.state.currency;
+  picker.append(option);
+}
+function showCase() {
+  const {state, closure} = report.cases[picker.selectedIndex];
+  const status = closure ? 'Closed · ' + closure.evidenceRef : 'Open case';
+  document.getElementById('detail').textContent = [
+    status, label(state.defenseWindow), 'confirmation ' + label(state.confirmation), label(state.financial),
+    state.netMinor + ' ' + state.currency + ' minor units',
+    state.timeline.filter(delivery => delivery.duplicate).length + ' duplicate deliveries'
+  ].join(' · ');
+}
+picker.addEventListener('change', showCase);
+showCase();
+</script>
+</body>
+</html>
